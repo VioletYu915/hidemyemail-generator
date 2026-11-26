@@ -30,12 +30,12 @@
 ## Windows 一体化工具箱（fork）
 
 <p align="center">
-  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>下载 hidemyemail-toolkit.exe（Windows 单文件）</strong></a>
+  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>下载 Windows 一体化工具包（.zip）</strong></a>
   ·
   <a href="contrib/windows/README.md"><strong>详细使用文档</strong></a>
 </p>
 
-本 fork 已将 Windows 端的全部常用工作流原生整合进**单个可执行文件 `hidemyemail-toolkit.exe`（约 15 MB，无需 Python，也不再需要一堆 `.bat` / PowerShell 脚本）**，双击即可通过中文交互菜单一站式使用：
+本 fork 已将 Windows 端的全部常用工作流原生整合进**单个可执行文件 `hidemyemail-toolkit.exe`（约 15 MB，无需 Python，也不再需要一堆 `.bat` / PowerShell 脚本）**，Release 压缩包内同时附带了浏览器 Cookie 扩展安装包与详细中文文档，解压后双击即可一站式使用：
 
 - **编译期内置 UTF-8 模式（`-X utf8`）**：彻底解决中文 Windows 下输出中文、Emoji（如 `:star:`）或重定向日志时触发 `UnicodeEncodeError: 'gbk'` 崩溃和乱码的问题。
 - **进程内直调 + 完整 `main` 能力**：刷号不再反复重启进程（零启动开销），原生支持 SQLite `batch` 精确批次记账、`quota` 配额估算和 `update-metadata --db-file`。
@@ -44,8 +44,8 @@
 
 ### 快速开始（Windows）
 
-1. 从本 fork 的 [Release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) 下载 **`hidemyemail-toolkit.exe`**，放进一个**单独的空文件夹**（例如 `D:\Tools\hidemyemail\`）。
-2. 用 **Get cookies.txt LOCALLY** 导出 cookie（安装与用法见下），保存为同目录下的 **`cookies.txt`**（必须包含 `X-APPLE-WEBAUTH-TOKEN`、`X-APPLE-WEBAUTH-USER`、`X-APPLE-DS-WEB-SESSION-TOKEN`）。
+1. 从本 fork 的 [Release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) 下载 Windows 工具包压缩包（`.zip`），解压到任意固定目录（例如 `D:\Tools\hidemyemail\`）——内含 `hidemyemail-toolkit.exe`、浏览器扩展安装包和 `README.md`。
+2. 用包内附带的 **Get cookies.txt LOCALLY** 导出 cookie（安装与用法见下），保存为解压目录下的 **`cookies.txt`**（必须包含 `X-APPLE-WEBAUTH-TOKEN`、`X-APPLE-WEBAUTH-USER`、`X-APPLE-DS-WEB-SESSION-TOKEN`）。
 3. 双击 **`hidemyemail-toolkit.exe`**，先选 **`1. 首次配置 / 修改配置`** 完成区域选择与 Cookie 验证，再选 **`2. 批量刷号 - 新建任务`** 即可开始。
 
 ### 安装 cookie 扩展
@@ -89,7 +89,7 @@
 | `3. 批量刷号 - 续跑上个批次` | 从上次暂停或中断的批次断点续跑 |
 | `4. 同步归档（入库/收件/对账/导出）` | 云端地址入库 → IMAP 收件与验证码提取 → 云端删除对账 → 导出月度 CSV |
 | `5. 批量改标签/备注（CSV 模板）` | 生成 Excel 友好 CSV → 预览变更 → 批量修改云端并同步本地库 |
-| `6. 配置 IMAP 收件（用于拉取邮件和验证码）` | 一次性配置 `@icloud.com` 邮箱与应用专用密码，启用收件和验证码提取 |
+| `6. 配置 IMAP 收件（用于拉取邮件和验证码）` | 一次性配置 `@icloud.com` 邮箱与应用专用密码以启用收件与验证码提取；**不配置也不影响选项 `4` 归档对账与导出地址，仅跳过邮件和验证码同步** |
 | `7. 实用工具（查看账号/配额/历史/Cookie转换）` | 查看当前账号、历史验证码/收件、本地地址、配额估算、历史批次、云端列表、Netscape Cookie 转换 |
 
 ### 节奏说明

@@ -30,12 +30,12 @@
 ## Windows All-in-One Toolkit (fork)
 
 <p align="center">
-  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>Download hidemyemail-toolkit.exe (Windows)</strong></a>
+  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>Download the Windows toolkit (.zip)</strong></a>
   ·
   <a href="contrib/windows/README.md"><strong>Toolkit documentation (中文)</strong></a>
 </p>
 
-This fork packages all Windows workflows directly into a **single standalone executable (`hidemyemail-toolkit.exe`, ~15 MB, no Python or `.bat` scripts required)** with an interactive menu and full CLI support:
+This fork packages all Windows workflows directly into a **single standalone executable (`hidemyemail-toolkit.exe`, ~15 MB, no Python or `.bat` scripts required)**, shipped in a ready-to-unzip Release bundle together with the browser cookie extension and full documentation:
 
 - **Built-in UTF-8 Mode (`-X utf8`)**: eliminates `UnicodeEncodeError: 'gbk'` crashes and mojibake on Chinese Windows (including Emoji in labels/emails and piped output).
 - **In-process execution with full `main` capabilities**: no per-call process startup delay; unlocks native SQLite `batch` tracking, `quota` estimation, and `update-metadata --db-file`.
@@ -44,8 +44,8 @@ This fork packages all Windows workflows directly into a **single standalone exe
 
 ### Quick start (Windows)
 
-1. Download **`hidemyemail-toolkit.exe`** from [this fork's latest release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) and place it in its own dedicated empty folder (e.g. `D:\Tools\hidemyemail\`).
-2. Export your iCloud cookies using **Get cookies.txt LOCALLY** (see below) and save as **`cookies.txt`** in the same folder. It must include `X-APPLE-WEBAUTH-TOKEN`, `X-APPLE-WEBAUTH-USER`, and `X-APPLE-DS-WEB-SESSION-TOKEN`.
+1. Download the Windows toolkit `.zip` from [this fork's latest release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) and unzip it to a dedicated folder (e.g. `D:\Tools\hidemyemail\`) — it includes `hidemyemail-toolkit.exe`, the browser cookie extension, and `README.md`.
+2. Export your iCloud cookies using the bundled **Get cookies.txt LOCALLY** extension (see below) and save as **`cookies.txt`** in the extracted folder. It must include `X-APPLE-WEBAUTH-TOKEN`, `X-APPLE-WEBAUTH-USER`, and `X-APPLE-DS-WEB-SESSION-TOKEN`.
 3. Double-click **`hidemyemail-toolkit.exe`**, choose **`1`** for first-time setup (region + cookie verification), then choose **`2`** to start batch generation.
 
 ### Installing the cookie extension
@@ -89,7 +89,7 @@ Double-clicking `hidemyemail-toolkit.exe` opens the built-in menu (all features 
 | `3. Batch generate (resume)` | Resume the previous paused or interrupted batch |
 | `4. Sync & archive` | Sync cloud aliases → IMAP inbox & verification codes → reconcile deletions → export CSV |
 | `5. Batch retag (CSV)` | Export UTF-8 BOM `retag.csv` for Excel, preview changes, apply label/note edits to iCloud + local DB |
-| `6. Configure IMAP inbox` | Set up `@icloud.com` + app-specific password (required once to fetch mail and verification codes) |
+| `6. Configure IMAP inbox` | Set up `@icloud.com` + app-specific password once to fetch mail & verification codes (**optional**: without it, option `4` still syncs/reconciles/exports addresses, just skipping mail & codes) |
 | `7. Utilities` | Check account (`whoami`), recent codes/messages, local addresses, quota, batch history, cloud lists, Netscape cookie converter |
 
 ### Pacing

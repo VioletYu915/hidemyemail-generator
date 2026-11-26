@@ -46,19 +46,34 @@ jobs:
             --icon docs/icon.ico `
             src/hidemyemail_generator/__main__.py
 
-      - name: Generate SHA256
+      - name: Package Windows toolkit ZIP and SHA256
         shell: pwsh
         run: |
-          $hash = (Get-FileHash dist/hidemyemail-toolkit.exe -Algorithm SHA256).Hash
-          "$hash  hidemyemail-toolkit.exe" | Set-Content -Path dist/hidemyemail-toolkit.exe.sha256 -Encoding ASCII
-          Get-Content dist/hidemyemail-toolkit.exe.sha256
+          $pkgName = "hidemyemail-windows-toolkit-v2.1.0"
+          $stage = Join-Path "dist" $pkgName
+          $zipPath = Join-Path "dist" "$pkgName.zip"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "dist/hidemyemail-toolkit.exe" (Join-Path $stage "hidemyemail-toolkit.exe")
+          Copy-Item "contrib/windows/README.md" (Join-Path $stage "README.md")
+          Copy-Item "contrib/windows/get-cookies.png" (Join-Path $stage "get-cookies.png")
+          Copy-Item "contrib/windows/extensions" (Join-Path $stage "extensions") -Recurse
+          Compress-Archive -Path $stage -DestinationPath $zipPath -CompressionLevel Optimal
+          Remove-Item $stage -Recurse -Force
+
+          $zipHash = (Get-FileHash $zipPath -Algorithm SHA256).Hash
+          $exeHash = (Get-FileHash "dist/hidemyemail-toolkit.exe" -Algorithm SHA256).Hash
+          @(
+            "$zipHash  $pkgName.zip"
+            "$exeHash  hidemyemail-toolkit.exe"
+          ) | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding ASCII
+          Get-Content "dist/SHA256SUMS.txt"
 
       - uses: actions/upload-artifact@v4
         with:
           name: hidemyemail-toolkit-windows
           path: |
-            dist/hidemyemail-toolkit.exe
-            dist/hidemyemail-toolkit.exe.sha256
+            dist/hidemyemail-windows-toolkit-v2.1.0.zip
+            dist/SHA256SUMS.txt
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -66,6 +81,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/hidemyemail-toolkit.exe
-            dist/hidemyemail-toolkit.exe.sha256
+            dist/hidemyemail-windows-toolkit-v2.1.0.zip
+            dist/SHA256SUMS.txt
           generate_release_notes: true

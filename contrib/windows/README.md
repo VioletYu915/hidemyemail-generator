@@ -20,12 +20,12 @@ macOS / Android 用法与上游完全一致，见仓库根目录的 README。
 
 ---
 
-## 快速上手（单文件 EXE，无需 Python）
+## 快速上手（无需 Python，解压即用）
 
-1. 从本 fork 的 [Release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) 下载 **`hidemyemail-toolkit.exe`**（约 15 MB）
-2. 在磁盘上新建一个**单独的空文件夹**（例如 `D:\Tools\hidemyemail\`，路径避免特殊符号），把 `hidemyemail-toolkit.exe` 放进去
-   - *说明：运行后会在 EXE 同目录生成 `config.json`、`hidemyemail.db`、`emails.txt`、`logs/`、`exports/` 等文件，请勿直接放桌面或下载目录。*
-3. 用浏览器扩展导出 iCloud Cookie，保存为同目录下的 **`cookies.txt`**（见下一节）
+1. 从本 fork 的 [Release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) 下载 Windows 工具包压缩包（`.zip`，约 15 MB）
+2. 解压到任意固定目录（例如 `D:\Tools\hidemyemail\`，路径避免特殊符号）——压缩包内已包含 `hidemyemail-toolkit.exe`、`README.md`、`get-cookies.png` 与 `extensions/` 浏览器扩展安装包
+   - *说明：运行后会在程序同目录生成 `config.json`、`hidemyemail.db`、`emails.txt`、`logs/`、`exports/` 等文件，请勿直接解压到桌面或下载目录。*
+3. 用 `extensions/` 中附带的浏览器扩展导出 iCloud Cookie，保存为解压目录下的 **`cookies.txt`**（见下一节）
 4. 双击 **`hidemyemail-toolkit.exe`**（若 Windows SmartScreen 弹出提示，点「更多信息 → 仍要运行」）：
    - 选 **`1. 首次配置 / 修改配置`**（选国区/国际区、自动校验 Cookie、生成 `config.json`）
    - 选 **`2. 批量刷号 - 新建任务`**（默认 10 个，直接回车或手输目标数即可开始）
@@ -92,7 +92,7 @@ macOS / Android 用法与上游完全一致，见仓库根目录的 README。
 | `3` | 批量刷号 - 续跑上个批次 | 从上次 `Ctrl+C` 暂停或异常中断的批次断点续跑（结合 SQLite `batch` 表精确续跑） |
 | `4` | 同步归档（入库/收件/对账/导出） | 依次执行：云端地址入库 → IMAP 收件与验证码提取 → 云端已删地址本地标 `trash` 对账 → 导出 `exports\<年月>\addresses.csv` 与 `messages.csv` |
 | `5` | 批量改标签/备注（CSV 模板） | 1）导出 UTF-8 BOM `retag.csv`（Excel 打开不乱码）；2）预览变更（兼容 Excel 另存 GBK）；3）逐条更新云端并同步本地库。规则：`留空=保持，填文字=修改，单个减号=清空` |
-| `6` | 配置 IMAP 收件（用于拉取邮件和验证码） | 一次性配置 `@icloud.com` 主邮箱与 Apple 应用专用密码（在 `appleid.apple.com` 生成）并试收校验登录；配好后选项 `4` 即可拉取邮件与提取验证码 |
+| `6` | 配置 IMAP 收件（用于拉取邮件和验证码） | 一次性配置 `@icloud.com` 主邮箱与 Apple 应用专用密码（在 `appleid.apple.com` 生成）并试收校验登录；配好后选项 `4` 即可拉取邮件与提取验证码。**不配置也不影响使用选项 `4` 进行云端地址入库、删除对账和导出地址 CSV，只是会跳过邮件同步（不会导出邮件内容和验证码）** |
 | `7` | 实用工具（查看账号/配额/历史/Cookie转换） | 查看当前 Cookie 账号、本地历史验证码、最近收件、本地地址、剩余配额估算、历史批次、云端活跃/停用列表、Netscape Cookie 转换 |
 | `0` | 退出 | 退出程序 |
 
