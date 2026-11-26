@@ -27,32 +27,30 @@
 
 > 需要有效的 iCloud+ 订阅，才能生成「隐藏邮件地址」。
 
-## Windows 工具包（fork）
+## Windows 一体化工具箱（fork）
 
 <p align="center">
-  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>下载 Windows 工具包（.zip）</strong></a>
+  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>下载 hidemyemail-toolkit.exe（Windows 单文件）</strong></a>
   ·
-  <a href="contrib/windows/README.md"><strong>工具包文档</strong></a>
+  <a href="contrib/windows/README.md"><strong>详细使用文档</strong></a>
 </p>
 
-本 fork 在 [`contrib/windows/`](contrib/windows/README.md) 提供一套 Windows 工具包：在 CLI 之上封装了组模式刷号与自动冷却、归档对账、批量改标签、IMAP 收件配置，支持 EXE 模式（无需 Python）和源码模式。
+本 fork 已将 Windows 端的全部常用工作流原生整合进**单个可执行文件 `hidemyemail-toolkit.exe`（约 15 MB，无需 Python，也不再需要一堆 `.bat` / PowerShell 脚本）**，双击即可通过中文交互菜单一站式使用：
 
-| | EXE 模式（推荐） | 源码模式 |
-|---|---|---|
-| 前置依赖 | 无（单个 15MB exe） | uv + Python 3.12 + 依赖 |
-| cookie 获取 | 浏览器扩展 | 内置自动抓取 |
-| 每次调用 | 独立进程（1–3 秒启动） | 进程内 |
-| 升级 | 替换 exe | `git pull` + `uv sync` |
+- **编译期内置 UTF-8 模式（`-X utf8`）**：彻底解决中文 Windows 下输出中文、Emoji（如 `:star:`）或重定向日志时触发 `UnicodeEncodeError: 'gbk'` 崩溃和乱码的问题。
+- **进程内直调 + 完整 `main` 能力**：刷号不再反复重启进程（零启动开销），原生支持 SQLite `batch` 精确批次记账、`quota` 配额估算和 `update-metadata --db-file`。
+- **会话预热 + 真实分区解析 + 瞬态自愈**：刷号前自动校验并解析账号真实 `maildomain_host` 分区，遇到苹果服务端偶发的瞬态 `Cannot connect to iCloud` 自动短退避重试（`2 秒 → 5 秒`）。
+- **统一组模式**：每组 5 个、组内随机等待 **30~60 秒**、每满 5 个冷却 **60 分钟**；默认生成 10 个（启动时直接回车或手输目标数），运行中随时按 **`Ctrl+C`** 安全暂停并保存进度，下次一键续跑。
 
-### 快速开始（EXE 模式）
+### 快速开始（Windows）
 
-1. 从本 fork 的 [Release](../../releases/latest) 下载 Windows 工具包压缩包，解压到任意目录
-2. 用 **Get cookies.txt LOCALLY** 导出 cookie（安装与用法见下）；保存为**工具包目录下的 `cookies.txt`**（解压目录，或克隆仓库时的 `contrib/windows/`），必须包含 `X-APPLE-WEBAUTH-TOKEN`、`X-APPLE-WEBAUTH-USER`、`X-APPLE-DS-WEB-SESSION-TOKEN`
-3. 双击 `setup.bat`（首次配置）完成配置，之后双击 `start-burst.bat`（启动刷号）开始
+1. 从本 fork 的 [Release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) 下载 **`hidemyemail-toolkit.exe`**，放进一个**单独的空文件夹**（例如 `D:\Tools\hidemyemail\`）。
+2. 用 **Get cookies.txt LOCALLY** 导出 cookie（安装与用法见下），保存为同目录下的 **`cookies.txt`**（必须包含 `X-APPLE-WEBAUTH-TOKEN`、`X-APPLE-WEBAUTH-USER`、`X-APPLE-DS-WEB-SESSION-TOKEN`）。
+3. 双击 **`hidemyemail-toolkit.exe`**，先选 **`1. 首次配置 / 修改配置`** 完成区域选择与 Cookie 验证，再选 **`2. 批量刷号 - 新建任务`** 即可开始。
 
 ### 安装 cookie 扩展
 
-仓库根目录已附带**未打包扩展 v0.7.2**：
+仓库已附带**未打包扩展 v0.7.2**：
 
 - Chrome / Edge：[`contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_chrome.zip`](contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_chrome.zip)
 - Firefox：[`contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_firefox.zip`](contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_firefox.zip)
@@ -74,29 +72,39 @@
 
 1. 登录 `https://www.icloud.com.cn`（国区）或 `https://www.icloud.com`（国际区）
 2. 打开扩展，选择 **Export → Header string**
-3. 保存为**工具包目录下的 `cookies.txt`**（即 `contrib/windows/cookies.txt`，与 bat 同级，单行文本）；若想放别处，在向导里填写路径或改 `config.json` 的 `cookie_file`
+3. 保存为与 `hidemyemail-toolkit.exe` 同级的 **`cookies.txt`**（单行文本）
 
 ![使用 Get cookies.txt LOCALLY 导出 Header string](contrib/windows/get-cookies.png)
 
-CLI 也支持：单行 cookie header、`HIDEMYEMAIL_COOKIE_BASE64=...`、Cookie-Editor 的 JSON 导出、Copy as cURL；Netscape 格式可用 `scripts/convert-cookies.ps1` 转换。
+程序同样支持 `HIDEMYEMAIL_COOKIE_BASE64=...`、Cookie-Editor JSON 导出、浏览器 Copy as cURL；若导出的是 Netscape 格式，首次配置会自动识别并提示一键转换，也可在菜单 `7 → 9` 中直接转换为单行 Header 格式。
 
-### 日常使用
+### 主菜单功能一览
 
-| 双击文件 | 作用 |
+双击 `hidemyemail-toolkit.exe` 即可看到完整中文菜单（全部功能也支持 `hidemyemail-toolkit.exe toolkit --help` 命令行调用）：
+
+| 菜单项 | 作用 |
 |---|---|
-| `start-burst.bat`（启动刷号） | 按组模式生成地址 |
-| `stop-burst.bat`（停止刷号） | 停止正在运行的刷号（`-Resume` 可续跑） |
-| `sync.bat`（同步归档） | 云端入库、收件同步、删除对账、导出 CSV |
-| `retag.bat`（批量改标签） | 用 Excel 模板批量改标签/备注 |
-| `inbox.bat`（配置收件） | 配置 IMAP 收件（验证码提取） |
-
-每个文件的具体作用见 [`contrib/windows/README.md`](contrib/windows/README.md) 的「工具包文件说明」。
+| `1. 首次配置 / 修改配置` | 选择国区/国际区、校验 Cookie（自动识别 Netscape 格式转换）、生成 `config.json` |
+| `2. 批量刷号 - 新建任务` | 按组模式批量生成（默认 10 个，可手输数量；随时按 `Ctrl+C` 安全暂停） |
+| `3. 批量刷号 - 续跑上个批次` | 从上次暂停或中断的批次断点续跑 |
+| `4. 同步归档（入库/收件/对账/导出）` | 云端地址入库 → IMAP 收件与验证码提取 → 云端删除对账 → 导出月度 CSV |
+| `5. 批量改标签/备注（CSV 模板）` | 生成 Excel 友好 CSV → 预览变更 → 批量修改云端并同步本地库 |
+| `6. 配置 IMAP 收件（用于拉取邮件和验证码）` | 一次性配置 `@icloud.com` 邮箱与应用专用密码，启用收件和验证码提取 |
+| `7. 实用工具（查看账号/配额/历史/Cookie转换）` | 查看当前账号、历史验证码/收件、本地地址、配额估算、历史批次、云端列表、Netscape Cookie 转换 |
 
 ### 节奏说明
 
-苹果对地址创建采用 **滚动 60 分钟计数**：一次连发 5 个，和每小时拆成 5 次各发 1 个，可用额度完全一样——第 5 个之后就会被拦（`-41015`），必须从第 5 个的时间点起冷却满 60 分钟才能再创建。默认组模式：每组 5 个、组内 30–90 秒抖动，第 5 个完成后冷却 60 分钟，约 4.6 个/小时。`config.json` 的 `burst_mode` 可切换为 `interval`（固定间隔）或 `burst`（连发）。
+苹果对地址创建采用 **滚动 60 分钟计数**：一次连发 5 个和每小时摊开生成 5 个，可用额度完全一样——第 5 个之后就会被拦（`-41015`），必须从第 5 个的时间点起冷却满 60 分钟才能再创建。因此本工具统一采用**组模式**：每组 5 个、组内随机 **30~60 秒**，第 5 个完成后冷却 **60 分钟**，兼顾最高效率与稳定性。
 
-> ⚠️ Cookie 等于账号的完整网页访问权；`cookies.txt`、`inbox_config.json`、本地数据库不要提交到 Git（附带的 `.gitignore` 已覆盖）。
+### 从源码自行编译 EXE
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\contrib\windows\build-exe.ps1
+```
+
+更完整的配置说明、FAQ 与细节见 [`contrib/windows/README.md`](contrib/windows/README.md)。
+
+> ⚠️ Cookie 等于账号的完整网页访问权；`cookies.txt`、`inbox_config.json`、`config.json`、本地数据库不要提交到 Git（`.gitignore` 已覆盖）。
 
 > 本节以下均为上游项目文档（macOS、Android、命令行）。
 

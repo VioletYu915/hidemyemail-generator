@@ -6,6 +6,34 @@ import certifi
 
 REQUEST_TIMEOUT_SECONDS = 30
 REQUEST_RETRIES = 2
+TRANSIENT_JSON_RETRY_DELAYS = (2, 5)
+TRANSIENT_JSON_ERROR_MARKERS = ("cannot connect to icloud",)
+
+
+def _is_transient_icloud_json_error(payload: object) -> bool:
+    """Returns True for Apple's transient HTTP 200 JSON errors safe to retry quickly."""
+    if not isinstance(payload, dict) or payload.get("success"):
+        return False
+    error = payload.get("error")
+    code = None
+    message = ""
+    if isinstance(error, dict):
+        code = error.get("errorCode")
+        if code is None:
+            code = error.get("code")
+        message = str(
+            error.get("errorMessage")
+            or error.get("message")
+            or payload.get("reason")
+            or ""
+        )
+    else:
+        code = error if isinstance(error, int) else None
+        message = str(payload.get("reason") or error or "")
+    if code is not None and str(code) == "-41015":
+        return False
+    low = message.lower()
+    return any(marker in low for marker in TRANSIENT_JSON_ERROR_MARKERS)
 
 
 class HideMyEmail:
@@ -102,18 +130,32 @@ class HideMyEmail:
         self.__cookies = cookies.strip()
 
     async def _request_json(self, method: str, url: str, **kwargs) -> dict:
-        for attempt in range(REQUEST_RETRIES):
+        max_attempts = max(REQUEST_RETRIES, len(TRANSIENT_JSON_RETRY_DELAYS) + 1)
+        exc_attempts = 0
+        json_retries = 0
+        for _ in range(max_attempts):
             try:
                 async with self.s.request(method, url, **kwargs) as resp:
-                    return await resp.json()
+                    data = await resp.json()
+                if (
+                    _is_transient_icloud_json_error(data)
+                    and json_retries < len(TRANSIENT_JSON_RETRY_DELAYS)
+                ):
+                    delay = TRANSIENT_JSON_RETRY_DELAYS[json_retries]
+                    json_retries += 1
+                    await asyncio.sleep(delay)
+                    continue
+                return data
             except asyncio.TimeoutError:
-                if attempt == REQUEST_RETRIES - 1:
+                exc_attempts += 1
+                if exc_attempts >= REQUEST_RETRIES:
                     return {
                         "error": 1,
                         "reason": f"Request timed out after {REQUEST_TIMEOUT_SECONDS}s",
                     }
             except Exception as e:
-                if attempt == REQUEST_RETRIES - 1:
+                exc_attempts += 1
+                if exc_attempts >= REQUEST_RETRIES:
                     return {"error": 1, "reason": str(e)}
 
         return {"error": 1, "reason": "Request failed"}

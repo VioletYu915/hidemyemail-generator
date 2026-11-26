@@ -27,28 +27,26 @@
 
 > You need an active iCloud+ subscription to generate Hide My Email addresses.
 
-## Windows Toolkit (fork)
+## Windows All-in-One Toolkit (fork)
 
 <p align="center">
-  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>Download the Windows toolkit (.zip)</strong></a>
+  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>Download hidemyemail-toolkit.exe (Windows)</strong></a>
   ·
-  <a href="contrib/windows/README.md"><strong>Toolkit documentation</strong></a>
+  <a href="contrib/windows/README.md"><strong>Toolkit documentation (中文)</strong></a>
 </p>
 
-This fork ships a Windows toolkit in [`contrib/windows/`](contrib/windows/README.md): group-paced generation with automatic cooldown, archiving with reconciliation, batch retagging, and IMAP inbox setup — in EXE mode (no Python) or source mode.
+This fork packages all Windows workflows directly into a **single standalone executable (`hidemyemail-toolkit.exe`, ~15 MB, no Python or `.bat` scripts required)** with an interactive menu and full CLI support:
 
-| | EXE mode (recommended) | Source mode |
-|---|---|---|
-| Requirements | none (single 15 MB exe) | uv + Python 3.12 + dependencies |
-| Cookie capture | browser extension | built-in `capture-cookie` |
-| Runtime | one process per call (1–3 s) | in-process |
-| Upgrade | replace the exe | `git pull` + `uv sync` |
+- **Built-in UTF-8 Mode (`-X utf8`)**: eliminates `UnicodeEncodeError: 'gbk'` crashes and mojibake on Chinese Windows (including Emoji in labels/emails and piped output).
+- **In-process execution with full `main` capabilities**: no per-call process startup delay; unlocks native SQLite `batch` tracking, `quota` estimation, and `update-metadata --db-file`.
+- **Session warmup & transient retry**: automatically validates the cookie and resolves your real iCloud `maildomain_host` shard before batch generation, with fast retry (`2s → 5s`) on Apple's transient `Cannot connect to iCloud` responses.
+- **Unified group pacing**: generates 5 addresses per group (random `30–60 s` gap inside a group), waits 60 minutes between groups, defaults to 10 addresses (customizable at launch), and supports safe `Ctrl+C` pause + resume.
 
-### Quick start (EXE mode)
+### Quick start (Windows)
 
-1. Download the Windows toolkit zip from [this fork's release](../../releases/latest) and unzip it anywhere.
-2. Capture cookies with **Get cookies.txt LOCALLY** — installation and usage are below. Save the export as **`cookies.txt`** in the toolkit folder (the unzipped one, or `contrib/windows/` in a clone); it must include `X-APPLE-WEBAUTH-TOKEN`, `X-APPLE-WEBAUTH-USER`, and `X-APPLE-DS-WEB-SESSION-TOKEN`.
-3. Double-click `setup.bat` (first-time setup) once to configure, then `start-burst.bat` (start generating) to generate.
+1. Download **`hidemyemail-toolkit.exe`** from [this fork's latest release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) and place it in its own dedicated empty folder (e.g. `D:\Tools\hidemyemail\`).
+2. Export your iCloud cookies using **Get cookies.txt LOCALLY** (see below) and save as **`cookies.txt`** in the same folder. It must include `X-APPLE-WEBAUTH-TOKEN`, `X-APPLE-WEBAUTH-USER`, and `X-APPLE-DS-WEB-SESSION-TOKEN`.
+3. Double-click **`hidemyemail-toolkit.exe`**, choose **`1`** for first-time setup (region + cookie verification), then choose **`2`** to start batch generation.
 
 ### Installing the cookie extension
 
@@ -74,29 +72,39 @@ Official source: <https://github.com/kairi003/Get-cookies.txt-LOCALLY> (also ava
 
 1. Sign in at `https://www.icloud.com.cn` (China) or `https://www.icloud.com` (global).
 2. Open the extension and choose **Export → Header string**.
-3. Save the output as `cookies.txt` in the toolkit folder — i.e. `contrib/windows/cookies.txt`, next to the .bat files (single line). To keep it elsewhere, enter the path in the setup wizard or set `cookie_file` in `config.json`.
+3. Save the output as `cookies.txt` in the same folder as `hidemyemail-toolkit.exe` (single line).
 
 ![Exporting cookies with Get cookies.txt LOCALLY](contrib/windows/get-cookies.png)
 
-The CLI also accepts a raw one-line cookie header, `HIDEMYEMAIL_COOKIE_BASE64=...`, a Cookie-Editor JSON export, or a copied cURL command. Netscape-format exports can be converted with `scripts/convert-cookies.ps1`.
+The tool also accepts `HIDEMYEMAIL_COOKIE_BASE64=...`, Cookie-Editor JSON exports, and `Copy as cURL` text. Netscape-format exports are auto-detected during setup or can be converted via menu `7 → 9` (`toolkit convert-cookies`).
 
-### Daily use
+### Interactive menu
 
-| Double-click | Action |
+Double-clicking `hidemyemail-toolkit.exe` opens the built-in menu (all features are also available via `hidemyemail-toolkit.exe toolkit --help`):
+
+| Menu | Action |
 |---|---|
-| `start-burst.bat` (start generating) | Generate with the group schedule |
-| `stop-burst.bat` (stop) | Stop a running generation (`-Resume` continues it) |
-| `sync.bat` (sync & reconcile) | Sync cloud aliases, read mail, reconcile deletions, export CSV |
-| `retag.bat` (batch retag) | Batch-edit labels and notes from an Excel-friendly CSV |
-| `inbox.bat` (inbox setup) | Configure IMAP for verification-code extraction |
-
-See [`contrib/windows/README.md`](contrib/windows/README.md) for a file-by-file description of the toolkit.
+| `1. First-time / edit setup` | Choose region, auto-convert Netscape cookies if needed, validate cookie, write `config.json` |
+| `2. Batch generate (new)` | Generate addresses in group mode (default 10; press `Ctrl+C` anytime to pause safely) |
+| `3. Batch generate (resume)` | Resume the previous paused or interrupted batch |
+| `4. Sync & archive` | Sync cloud aliases → IMAP inbox & verification codes → reconcile deletions → export CSV |
+| `5. Batch retag (CSV)` | Export UTF-8 BOM `retag.csv` for Excel, preview changes, apply label/note edits to iCloud + local DB |
+| `6. Configure IMAP inbox` | Set up `@icloud.com` + app-specific password (required once to fetch mail and verification codes) |
+| `7. Utilities` | Check account (`whoami`), recent codes/messages, local addresses, quota, batch history, cloud lists, Netscape cookie converter |
 
 ### Pacing
 
-Apple counts creations over a **rolling 60-minute window**: five spread across the hour cost exactly the same as five in a row. The sixth is rejected (`-41015`) until 60 minutes have passed since the fifth creation — pacing cannot bypass the limit. The default group mode creates five with 30–90 s jitter, then waits 60 minutes from the fifth creation, for roughly 4.6 per hour. Set `burst_mode` to `interval` or `burst` in `config.json` for other schedules.
+Apple counts creations over a **rolling 60-minute window**: five spread across the hour cost exactly the same as five in a row. The sixth is rejected (`-41015`) until 60 minutes have passed since the fifth creation. The built-in group mode creates **5 addresses per group** with **30–60 s** random jitter inside the group, then waits **60 minutes** before the next group.
 
-> ⚠️ Cookies grant full web access to the account. Keep `cookies.txt`, `inbox_config.json`, and the local database out of Git (the bundled `.gitignore` covers them).
+### Building from source
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\contrib\windows\build-exe.ps1
+```
+
+See [`contrib/windows/README.md`](contrib/windows/README.md) for the complete Windows guide, configuration reference, and FAQ.
+
+> ⚠️ Cookies grant full web access to the account. Keep `cookies.txt`, `inbox_config.json`, `config.json`, and local databases out of Git (`.gitignore` covers them).
 
 > Everything below this section is the upstream project documentation for macOS, Android and the CLI.
 

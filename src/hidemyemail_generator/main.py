@@ -135,7 +135,7 @@ def account_summary(account: dict) -> dict:
 
 
 def load_cookie_context(cookie_file: str, region: str) -> tuple[str, str]:
-    with open(cookie_file, "r") as f:
+    with open(cookie_file, "r", encoding="utf-8-sig") as f:
         content = "\n".join(
             line.strip() for line in f if not line.lstrip().startswith("//")
         ).strip()
@@ -309,13 +309,18 @@ class RichHideMyEmail(HideMyEmail):
         output_file: str = "",
         no_output_file: bool = False,
         region: str = DEFAULT_REGION,
+        maildomain_host: str = "",
     ):
         cookies = ""
-        maildomain_host = ""
+        cookie_maildomain_host = ""
         if os.path.exists(cookie_file):
-            cookies, maildomain_host = load_cookie_context(cookie_file, region)
+            cookies, cookie_maildomain_host = load_cookie_context(cookie_file, region)
 
-        super().__init__(cookies=cookies, region=region, maildomain_host=maildomain_host)
+        super().__init__(
+            cookies=cookies,
+            region=region,
+            maildomain_host=maildomain_host or cookie_maildomain_host,
+        )
         self.console = Console()
         self.table = Table()
         self._output_file = output_file
@@ -400,8 +405,8 @@ class RichHideMyEmail(HideMyEmail):
 
             if len(emails) > 0:
                 if not self._no_output_file:
-                    with open(self._output_file, "a+") as f:
-                        f.write(os.linesep.join(emails) + os.linesep)
+                    with open(self._output_file, "a", encoding="utf-8") as f:
+                        f.write("\n".join(emails) + "\n")
 
                     self.console.rule()
                     self.console.log(
@@ -1374,12 +1379,14 @@ async def _generate(
     db_file: str = DEFAULT_DB_FILE,
     no_db: bool = False,
     batch_id: Optional[str] = None,
+    maildomain_host: str = "",
 ) -> dict:
     async with RichHideMyEmail(
         cookie_file=cookie_file,
         output_file=output_file,
         no_output_file=no_output_file,
         region=region,
+        maildomain_host=maildomain_host,
     ) as hme:
         emails = await hme.generate(label, count)
 
@@ -2048,6 +2055,8 @@ async def _capture_cookie(cookie_file: str, region: str = DEFAULT_REGION) -> boo
     return True
 
 
+from hidemyemail_generator.toolkit import toolkitgroup
+
 cli.add_command(listcommand, name="list")
 cli.add_command(generatecommand, name="generate")
 cli.add_command(whoamicommand, name="whoami")
@@ -2058,6 +2067,7 @@ cli.add_command(updatemetadatacommand, name="update-metadata")
 cli.add_command(quotacommand, name="quota")
 cli.add_command(inboxgroup)
 cli.add_command(batchgroup)
+cli.add_command(toolkitgroup, name="toolkit")
 
 if __name__ == "__main__":
     cli()

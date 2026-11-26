@@ -32,7 +32,10 @@ config.json
 logs/
 retag.csv
 burst-state.json
+burst.pid
+*.netscape.bak
 *.db
 *.db-*
 
 hidemyemail-windows.exe
+hidemyemail-toolkit.exe
