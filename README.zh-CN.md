@@ -30,12 +30,10 @@
 ## Windows 一体化工具箱（fork）
 
 <p align="center">
-  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>下载 Windows 一体化工具包（.zip）</strong></a>
-  ·
-  <a href="contrib/windows/README.md"><strong>详细使用文档</strong></a>
+  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>下载 hidemyemail-toolkit.exe（Windows 单文件）</strong></a>
 </p>
 
-本 fork 已将 Windows 端的全部常用工作流原生整合进**单个可执行文件 `hidemyemail-toolkit.exe`（约 15 MB，无需 Python，也不再需要一堆 `.bat` / PowerShell 脚本）**，Release 压缩包内同时附带了浏览器 Cookie 扩展安装包与详细中文文档，解压后双击即可一站式使用：
+本 fork 已将 Windows 端的全部常用工作流原生整合进**单个可执行文件 `hidemyemail-toolkit.exe`（约 15 MB，无需 Python，也无需额外 `.bat` / PowerShell 脚本）**，放到独立空文件夹双击即可通过中文交互菜单一站式使用：
 
 - **编译期内置 UTF-8 模式（`-X utf8`）**：彻底解决中文 Windows 下输出中文、Emoji（如 `:star:`）或重定向日志时触发 `UnicodeEncodeError: 'gbk'` 崩溃和乱码的问题。
 - **进程内直调 + 完整 `main` 能力**：刷号不再反复重启进程（零启动开销），原生支持 SQLite `batch` 精确批次记账、`quota` 配额估算和 `update-metadata --db-file`。
@@ -44,67 +42,132 @@
 
 ### 快速开始（Windows）
 
-1. 从本 fork 的 [Release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) 下载 Windows 工具包压缩包（`.zip`），解压到任意固定目录（例如 `D:\Tools\hidemyemail\`）——内含 `hidemyemail-toolkit.exe`、浏览器扩展安装包和 `README.md`。
-2. 用包内附带的 **Get cookies.txt LOCALLY** 导出 cookie（安装与用法见下），保存为解压目录下的 **`cookies.txt`**（必须包含 `X-APPLE-WEBAUTH-TOKEN`、`X-APPLE-WEBAUTH-USER`、`X-APPLE-DS-WEB-SESSION-TOKEN`）。
-3. 双击 **`hidemyemail-toolkit.exe`**，先选 **`1. 首次配置 / 修改配置`** 完成区域选择与 Cookie 验证，再选 **`2. 批量刷号 - 新建任务`** 即可开始。
+1. 从本 fork 的 [Release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) 下载 **`hidemyemail-toolkit.exe`**，放进一个**单独的空文件夹**（例如 `D:\Tools\hidemyemail\`，路径避免特殊符号；运行后会在同目录生成配置、数据库与日志，请勿直接放桌面或下载目录）。
+2. 安装 **Get cookies.txt LOCALLY** 浏览器扩展并导出 iCloud Cookie（见下），保存为同目录下的 **`cookies.txt`**（必须包含 `X-APPLE-WEBAUTH-TOKEN`、`X-APPLE-WEBAUTH-USER`、`X-APPLE-DS-WEB-SESSION-TOKEN`）。
+3. 双击 **`hidemyemail-toolkit.exe`**（若 Windows SmartScreen 弹出提示，点「更多信息 → 仍要运行」）：先选 **`1. 首次配置 / 修改配置`** 完成区域选择与 Cookie 验证，再选 **`2. 批量刷号 - 新建任务`** 即可开始。
 
-### 安装 cookie 扩展
+### 安装扩展与获取 `cookies.txt`
 
-仓库已附带**未打包扩展 v0.7.2**：
+推荐使用开源、完全本地处理不上传数据的 **Get cookies.txt LOCALLY**：
 
-- Chrome / Edge：[`contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_chrome.zip`](contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_chrome.zip)
-- Firefox：[`contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_firefox.zip`](contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_firefox.zip)
+- **Chrome / Edge（Chrome Web Store）**：<https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc>
+- **Firefox（Mozilla Add-ons）**：<https://addons.mozilla.org/firefox/addon/get-cookies-txt-locally/>
+- **GitHub 官方仓库（源码 / 离线安装包）**：<https://github.com/kairi003/Get-cookies.txt-LOCALLY>
+  - **离线包安装方法**（从上方 GitHub 的 Releases 下载对应浏览器 `.zip` 并解压到固定目录）：
+    - **Chrome / Edge**：打开 `chrome://extensions`（Edge 为 `edge://extensions`）→ 开启右上角「开发者模式」→ 点「加载已解压的扩展程序」→ 选择解压后的文件夹（内含 `manifest.json`）。
+    - **Firefox**：打开 `about:debugging#/runtime/this-firefox` → 点「临时载入附加组件」→ 选择解压后的 `manifest.json`（仅临时生效，长期使用建议从 Firefox Add-ons 安装）。
 
-**Chrome / Edge**
+**导出步骤**
 
-1. 解压到一个固定目录（如 `D:\Tools\get-cookies`）
-2. 打开 `chrome://extensions`（Edge 为 `edge://extensions`），开启「开发者模式」
-3. 点「加载已解压的扩展程序」，选择解压后的文件夹（内含 `manifest.json`）
-
-**Firefox**
-
-1. 打开 `about:debugging#/runtime/this-firefox`
-2. 点「临时载入附加组件」，选择解压后的 `manifest.json`（临时生效；长期使用请从 Firefox Add-ons 安装）
-
-官方来源：<https://github.com/kairi003/Get-cookies.txt-LOCALLY>（Chrome Web Store / Firefox Add-ons 也有）
-
-**使用**
-
-1. 登录 `https://www.icloud.com.cn`（国区）或 `https://www.icloud.com`（国际区）
+1. 在浏览器登录 `https://www.icloud.com.cn`（国区）或 `https://www.icloud.com`（国际区）
 2. 打开扩展，选择 **Export → Header string**
 3. 保存为与 `hidemyemail-toolkit.exe` 同级的 **`cookies.txt`**（单行文本）
 
-![使用 Get cookies.txt LOCALLY 导出 Header string](contrib/windows/get-cookies.png)
+[![get-cookies.png](https://i.postimg.cc/Rhg9X0Pm/get-cookies.png)](https://postimg.cc/hQQHGKWZ)
 
-程序同样支持 `HIDEMYEMAIL_COOKIE_BASE64=...`、Cookie-Editor JSON 导出、浏览器 Copy as cURL；若导出的是 Netscape 格式，首次配置会自动识别并提示一键转换，也可在菜单 `7 → 9` 中直接转换为单行 Header 格式。
+程序同样支持 `HIDEMYEMAIL_COOKIE_BASE64=...`、Cookie-Editor JSON 导出、浏览器 Copy as cURL；若导出的是 Netscape 格式（以 `# Netscape HTTP Cookie File` 开头），选 `1. 首次配置` 时会自动识别并提示一键转换，也可在菜单 `7 → 9` 中直接转换为单行 Header 格式。
 
 ### 主菜单功能一览
 
-双击 `hidemyemail-toolkit.exe` 即可看到完整中文菜单（全部功能也支持 `hidemyemail-toolkit.exe toolkit --help` 命令行调用）：
+双击 `hidemyemail-toolkit.exe` 即可打开中文交互主菜单（全部功能也支持 `hidemyemail-toolkit.exe toolkit --help` 命令行调用）：
 
 | 菜单项 | 作用 |
 |---|---|
-| `1. 首次配置 / 修改配置` | 选择国区/国际区、校验 Cookie（自动识别 Netscape 格式转换）、生成 `config.json` |
-| `2. 批量刷号 - 新建任务` | 按组模式批量生成（默认 10 个，可手输数量；随时按 `Ctrl+C` 安全暂停） |
-| `3. 批量刷号 - 续跑上个批次` | 从上次暂停或中断的批次断点续跑 |
-| `4. 同步归档（入库/收件/对账/导出）` | 云端地址入库 → IMAP 收件与验证码提取 → 云端删除对账 → 导出月度 CSV |
-| `5. 批量改标签/备注（CSV 模板）` | 生成 Excel 友好 CSV → 预览变更 → 批量修改云端并同步本地库 |
+| `1. 首次配置 / 修改配置` | 选择国区/国际区、检测并转换 Netscape Cookie、校验账号、生成 `config.json` |
+| `2. 批量刷号 - 新建任务` | 按组模式批量生成（默认 10 个，可手输数量；启动前自动预热会话并解析真实分区；随时按 `Ctrl+C` 安全暂停） |
+| `3. 批量刷号 - 续跑上个批次` | 从上次 `Ctrl+C` 暂停或异常中断的批次断点续跑（结合 SQLite `batch` 表精确续跑） |
+| `4. 同步归档（入库/收件/对账/导出）` | 云端地址入库 → IMAP 收件与验证码提取 → 云端已删地址本地标 `trash` 对账 → 导出月度 CSV |
+| `5. 批量改标签/备注（CSV 模板）` | 导出 UTF-8 BOM `retag.csv`（Excel 不乱码）→ 预览变更（兼容 GBK）→ 批量更新云端并同步本地库；规则：`留空=保持，填文字=修改，单个减号=清空` |
 | `6. 配置 IMAP 收件（用于拉取邮件和验证码）` | 一次性配置 `@icloud.com` 邮箱与应用专用密码以启用收件与验证码提取；**不配置也不影响选项 `4` 归档对账与导出地址，仅跳过邮件和验证码同步** |
-| `7. 实用工具（查看账号/配额/历史/Cookie转换）` | 查看当前账号、历史验证码/收件、本地地址、配额估算、历史批次、云端列表、Netscape Cookie 转换 |
+| `7. 实用工具（查看账号/配额/历史/Cookie转换）` | 查看当前账号、本地历史验证码/收件、本地地址、配额估算、历史批次、云端列表、Netscape Cookie 转换 |
 
-### 节奏说明
+### 节奏与限速说明
 
-苹果对地址创建采用 **滚动 60 分钟计数**：一次连发 5 个和每小时摊开生成 5 个，可用额度完全一样——第 5 个之后就会被拦（`-41015`），必须从第 5 个的时间点起冷却满 60 分钟才能再创建。因此本工具统一采用**组模式**：每组 5 个、组内随机 **30~60 秒**，第 5 个完成后冷却 **60 分钟**，兼顾最高效率与稳定性。
+苹果对地址创建采用 **滚动 60 分钟计数**：一次连发 5 个和每小时摊开生成 5 个，可用额度完全一样——第 5 个之后必被拦（`-41015`），必须从第 5 个的时间点起冷却满 60 分钟才能再创建。因此本工具统一采用**组模式**：
 
-### 从源码自行编译 EXE
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\contrib\windows\build-exe.ps1
+```text
+每组生成 5 个（组内随机 30~60 秒） → 冷却 60 分钟 → 下一组 5 个 → …
 ```
 
-更完整的配置说明、FAQ 与细节见 [`contrib/windows/README.md`](contrib/windows/README.md)。
+<details>
+<summary><strong>展开查看：异常自动处理、日志与导出路径</strong></summary>
 
-> ⚠️ Cookie 等于账号的完整网页访问权；`cookies.txt`、`inbox_config.json`、`config.json`、本地数据库不要提交到 Git（`.gitignore` 已覆盖）。
+- **冷会话与分区抖动**：刷号启动前自动调用 `validate` 预热会话并解析该账号的真实 `maildomain_host` 分区；若苹果仍偶发返回瞬态 `Cannot connect to iCloud`，底层自动在 **2 秒 → 5 秒**内快速重试。
+- **持续网络波动**：若底层快速重试仍未恢复，上层按 **10 秒 → 30 秒 → 60 秒** 阶梯退避自动重试（默认最多 3 次）。
+- **撞限速（`-41015`）**：自动冷却 `max(苹果要求, 60 分钟)` 后继续。
+- **会话失效**：立即停止并提示重新导出覆盖 `cookies.txt`，更新后选 `3. 续跑上个批次` 即可。
+- **运行时产出路径**（均位于 EXE 同目录）：
+  - 生成地址：`emails.txt`
+  - 本地数据库：`hidemyemail.db`
+  - 运行日志：`logs\<日期>-burst\burst.log`、`logs\<日期>\sync.log`
+  - 导出表格：`exports\<年月>\addresses.csv`、`messages.csv`
+
+</details>
+
+<details>
+<summary><strong>展开查看：config.json 配置项说明</strong></summary>
+
+首次运行菜单 `1` 自动生成，相对路径均按 EXE 所在目录解析：
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `region` | `china` | `china`（`icloud.com.cn`）或 `global`（`icloud.com`） |
+| `cookie_file` | `cookies.txt` | Cookie 文件路径 |
+| `inbox_config` | `inbox_config.json` | IMAP 配置文件（由菜单 `6` 生成） |
+| `db_file` | `hidemyemail.db` | 本地 SQLite 数据库 |
+| `export_dir` / `log_dir` | `exports` / `logs` | CSV 导出与日志目录 |
+| `emails_output` | `emails.txt` | 生成的地址追加写入到此文件 |
+| `daily_target` | `10` | 每次新建刷号任务的默认数量 |
+| `burst_group_size` | `5` | 每组生成数 |
+| `burst_group_gap_seconds` | `45` | 组内基础间隔（秒） |
+| `burst_group_jitter_seconds` | `15` | 组内抖动幅度 → 默认 `30~60` 秒随机 |
+| `cooldown_minutes` | `60` | 组间冷却（分钟） |
+| `network_retry_count` | `3` | 上层网络错误最大重试次数 |
+| `network_retry_seconds` | `60` | 上层网络重试等待上限（秒） |
+| `reconcile_enabled` | `true` | 同步归档时是否执行「云端已删 → 本地标 `trash`」对账 |
+
+</details>
+
+<details>
+<summary><strong>展开查看：常见问题 FAQ</strong></summary>
+
+- **Q：为什么没配过菜单 `6`，进菜单 `7 → 2` 看不到验证码？**
+  A：`cookies.txt` 只能管理隐藏邮箱地址，读不到邮件内容。必须先运行一次菜单 `6` 配置 `@icloud.com` 邮箱与应用专用密码，之后用菜单 `4` 同步收件，本地才会保存并提取验证码（不配置也不影响菜单 `4` 归档对账与导出地址）。
+- **Q：Cookie 多久失效一次？**
+  A：通常数天到数周不等。失效时刷号会提示“会话失效”并停止，用浏览器扩展重新导出覆盖 `cookies.txt` 后选 `3. 续跑上个批次` 即可。
+- **Q：生成到一半提示到达上限，正常吗？**
+  A：正常。苹果限制每滚动 60 分钟约 5 个，程序会自动冷却 60 分钟后继续。
+- **Q：批量改标签/备注会消耗创建配额吗？**
+  A：不会，仅修改元数据，不影响邮件转发。
+- **Q：归档时「删除对账」是什么？**
+  A：对比苹果云端列表与本地库，云端已删除的地址会在本地标记为 `trash`（不会物理删除本地历史记录）。若云端列表拉取不完整会自动跳过，防止误标。
+
+</details>
+
+<details>
+<summary><strong>展开查看：本 fork 改动清单与从源码自行编译</strong></summary>
+
+| 位置 | 改动 |
+|---|---|
+| `src/hidemyemail_generator/toolkit.py` | 新增 Windows 一体化工具箱模块（中文主菜单 `0~7` + `toolkit` CLI 全套工作流） |
+| `src/hidemyemail_generator/__main__.py` | 启动即启用 Windows UTF-8 控制台（`SetConsoleOutputCP(65001)` + UTF-8 流重配）；无参数双击进菜单，带参数走 CLI |
+| `src/hidemyemail_generator/hidemyemail.py` | 底层 `_request_json` 针对苹果瞬态 `Cannot connect to iCloud` 增加 `2 秒 → 5 秒` 快速重试 |
+| `src/hidemyemail_generator/main.py` | 修复 Playwright `capture-cookie`；注册 `toolkit` 子命令并支持传入预热解析分区；修复 Windows `emails.txt` 双回车问题 |
+| `scripts/build-windows-exe.ps1` & `.github/workflows/windows-toolkit.yml` | Python 3.12 + PyInstaller（内置 `--python-option "X utf8"`）一键编译单文件 EXE |
+
+如需自行审查源码并重新编译（需先安装 [uv](https://astral.sh/uv)）：
+
+```powershell
+git clone https://github.com/VioletYu915/hidemyemail-generator.git
+cd hidemyemail-generator
+powershell -ExecutionPolicy Bypass -File .\scripts\build-windows-exe.ps1
+```
+
+编译产物位于 `dist\hidemyemail-toolkit.exe`。如需使用 `capture-cookie` 自动抓 Cookie，请按源码模式运行：`uv sync --python 3.12 --extra capture` 后执行 `uv run hidemyemail capture-cookie --region china`。
+
+</details>
+
+> ⚠️ Cookie 等于账号的完整网页访问权；`cookies.txt`、`inbox_config.json`、`config.json`、`hidemyemail.db`、`emails.txt`、`logs/`、`exports/` 等本机运行文件切勿分享或提交到 Git（`.gitignore` 已覆盖）。
 
 > 本节以下均为上游项目文档（macOS、Android、命令行）。
 

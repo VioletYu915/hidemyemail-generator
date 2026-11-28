@@ -30,12 +30,10 @@
 ## Windows All-in-One Toolkit (fork)
 
 <p align="center">
-  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>Download the Windows toolkit (.zip)</strong></a>
-  ·
-  <a href="contrib/windows/README.md"><strong>Toolkit documentation (中文)</strong></a>
+  <a href="https://github.com/VioletYu915/hidemyemail-generator/releases/latest"><strong>Download hidemyemail-toolkit.exe (Windows standalone)</strong></a>
 </p>
 
-This fork packages all Windows workflows directly into a **single standalone executable (`hidemyemail-toolkit.exe`, ~15 MB, no Python or `.bat` scripts required)**, shipped in a ready-to-unzip Release bundle together with the browser cookie extension and full documentation:
+This fork packages all Windows workflows directly into a **single standalone executable (`hidemyemail-toolkit.exe`, ~15 MB, no Python or `.bat` scripts required)** — place it in its own empty folder and double-click to use:
 
 - **Built-in UTF-8 Mode (`-X utf8`)**: eliminates `UnicodeEncodeError: 'gbk'` crashes and mojibake on Chinese Windows (including Emoji in labels/emails and piped output).
 - **In-process execution with full `main` capabilities**: no per-call process startup delay; unlocks native SQLite `batch` tracking, `quota` estimation, and `update-metadata --db-file`.
@@ -44,29 +42,20 @@ This fork packages all Windows workflows directly into a **single standalone exe
 
 ### Quick start (Windows)
 
-1. Download the Windows toolkit `.zip` from [this fork's latest release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) and unzip it to a dedicated folder (e.g. `D:\Tools\hidemyemail\`) — it includes `hidemyemail-toolkit.exe`, the browser cookie extension, and `README.md`.
-2. Export your iCloud cookies using the bundled **Get cookies.txt LOCALLY** extension (see below) and save as **`cookies.txt`** in the extracted folder. It must include `X-APPLE-WEBAUTH-TOKEN`, `X-APPLE-WEBAUTH-USER`, and `X-APPLE-DS-WEB-SESSION-TOKEN`.
-3. Double-click **`hidemyemail-toolkit.exe`**, choose **`1`** for first-time setup (region + cookie verification), then choose **`2`** to start batch generation.
+1. Download **`hidemyemail-toolkit.exe`** from [this fork's latest release](https://github.com/VioletYu915/hidemyemail-generator/releases/latest) and place it in a dedicated empty folder (e.g. `D:\Tools\hidemyemail\`; avoid Desktop/Downloads because runtime files like `config.json`, `hidemyemail.db`, and `logs/` are created next to the EXE).
+2. Install **Get cookies.txt LOCALLY** (official links below), export your iCloud cookies, and save as **`cookies.txt`** in the same folder. It must include `X-APPLE-WEBAUTH-TOKEN`, `X-APPLE-WEBAUTH-USER`, and `X-APPLE-DS-WEB-SESSION-TOKEN`.
+3. Double-click **`hidemyemail-toolkit.exe`** (if Windows SmartScreen prompts, click **More info → Run anyway**), choose **`1`** for first-time setup (region + cookie verification), then choose **`2`** to start batch generation.
 
-### Installing the cookie extension
+### Installing the cookie extension & exporting `cookies.txt`
 
-The repository ships the unpacked extension **v0.7.2**:
+Use the open-source, 100% local **Get cookies.txt LOCALLY** extension:
 
-- Chrome / Edge: [`contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_chrome.zip`](contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_chrome.zip)
-- Firefox: [`contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_firefox.zip`](contrib/windows/extensions/get-cookies.txt-locally_v0.7.2_firefox.zip)
-
-**Chrome / Edge**
-
-1. Unzip to a permanent folder (e.g. `D:\Tools\get-cookies`).
-2. Open `chrome://extensions` (Edge: `edge://extensions`) and enable **Developer mode**.
-3. Click **Load unpacked** and select the extracted folder (the one containing `manifest.json`).
-
-**Firefox**
-
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and select the extracted `manifest.json` (temporary; gone after restart — install from Firefox Add-ons for a permanent copy).
-
-Official source: <https://github.com/kairi003/Get-cookies.txt-LOCALLY> (also available on the Chrome Web Store and Firefox Add-ons).
+- **Chrome / Edge (Chrome Web Store)**: <https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc>
+- **Firefox (Mozilla Add-ons)**: <https://addons.mozilla.org/firefox/addon/get-cookies-txt-locally/>
+- **GitHub (source & offline packages)**: <https://github.com/kairi003/Get-cookies.txt-LOCALLY>
+  - **Installing an offline `.zip` from GitHub Releases** (extract to a permanent folder first):
+    - **Chrome / Edge**: open `chrome://extensions` (`edge://extensions` on Edge) → enable **Developer mode** → click **Load unpacked** → select the extracted folder (containing `manifest.json`).
+    - **Firefox**: open `about:debugging#/runtime/this-firefox` → click **Load Temporary Add-on** → select the extracted `manifest.json` (temporary until restart; use Firefox Add-ons for permanent install).
 
 **Usage**
 
@@ -74,9 +63,9 @@ Official source: <https://github.com/kairi003/Get-cookies.txt-LOCALLY> (also ava
 2. Open the extension and choose **Export → Header string**.
 3. Save the output as `cookies.txt` in the same folder as `hidemyemail-toolkit.exe` (single line).
 
-![Exporting cookies with Get cookies.txt LOCALLY](contrib/windows/get-cookies.png)
+[![get-cookies.png](https://i.postimg.cc/Rhg9X0Pm/get-cookies.png)](https://postimg.cc/hQQHGKWZ)
 
-The tool also accepts `HIDEMYEMAIL_COOKIE_BASE64=...`, Cookie-Editor JSON exports, and `Copy as cURL` text. Netscape-format exports are auto-detected during setup or can be converted via menu `7 → 9` (`toolkit convert-cookies`).
+The tool also accepts `HIDEMYEMAIL_COOKIE_BASE64=...`, Cookie-Editor JSON exports, and `Copy as cURL` text. Netscape-format exports (`# Netscape HTTP Cookie File`) are auto-detected during setup or can be converted via menu `7 → 9` (`toolkit convert-cookies`).
 
 ### Interactive menu
 
@@ -85,26 +74,94 @@ Double-clicking `hidemyemail-toolkit.exe` opens the built-in menu (all features 
 | Menu | Action |
 |---|---|
 | `1. First-time / edit setup` | Choose region, auto-convert Netscape cookies if needed, validate cookie, write `config.json` |
-| `2. Batch generate (new)` | Generate addresses in group mode (default 10; press `Ctrl+C` anytime to pause safely) |
-| `3. Batch generate (resume)` | Resume the previous paused or interrupted batch |
-| `4. Sync & archive` | Sync cloud aliases → IMAP inbox & verification codes → reconcile deletions → export CSV |
-| `5. Batch retag (CSV)` | Export UTF-8 BOM `retag.csv` for Excel, preview changes, apply label/note edits to iCloud + local DB |
+| `2. Batch generate (new)` | Generate addresses in group mode (default 10; auto-warms session & resolves shard; press `Ctrl+C` anytime to pause safely) |
+| `3. Batch generate (resume)` | Resume the previous paused or interrupted batch (backed by SQLite `batch` table) |
+| `4. Sync & archive` | Sync cloud aliases → IMAP inbox & verification codes → reconcile deleted cloud aliases to local `trash` → export monthly CSV |
+| `5. Batch retag (CSV)` | Export UTF-8 BOM `retag.csv` for Excel → preview changes (GBK-safe) → apply label/note edits to iCloud + local DB (blank = keep, text = update, single `-` = clear) |
 | `6. Configure IMAP inbox` | Set up `@icloud.com` + app-specific password once to fetch mail & verification codes (**optional**: without it, option `4` still syncs/reconciles/exports addresses, just skipping mail & codes) |
 | `7. Utilities` | Check account (`whoami`), recent codes/messages, local addresses, quota, batch history, cloud lists, Netscape cookie converter |
 
 ### Pacing
 
-Apple counts creations over a **rolling 60-minute window**: five spread across the hour cost exactly the same as five in a row. The sixth is rejected (`-41015`) until 60 minutes have passed since the fifth creation. The built-in group mode creates **5 addresses per group** with **30–60 s** random jitter inside the group, then waits **60 minutes** before the next group.
+Apple counts creations over a **rolling 60-minute window**: five spread across the hour cost exactly the same as five in a row. The sixth is rejected (`-41015`) until 60 minutes have passed since the fifth creation. This toolkit uses **group mode** uniformly:
 
-### Building from source
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\contrib\windows\build-exe.ps1
+```text
+5 addresses per group (random 30–60 s gap) → 60 min cooldown → next group of 5 → …
 ```
 
-See [`contrib/windows/README.md`](contrib/windows/README.md) for the complete Windows guide, configuration reference, and FAQ.
+<details>
+<summary><strong>Expand: Error handling, logs & output paths</strong></summary>
 
-> ⚠️ Cookies grant full web access to the account. Keep `cookies.txt`, `inbox_config.json`, `config.json`, and local databases out of Git (`.gitignore` covers them).
+- **Cold session & shard warmup**: calls `validate` before batch generation to warm up the session and detect your actual `maildomain_host` partition; Apple's transient `Cannot connect to iCloud` JSON errors retry automatically after `2s → 5s`.
+- **Persistent network errors**: progressive backoff (`10s → 30s → 60s`, up to 3 retries by default).
+- **Rate limit (`-41015`)**: automatically cools down for `max(retry_after, 60 min)` and resumes.
+- **Expired session**: stops immediately and prompts you to refresh `cookies.txt`, then resume with option `3`.
+- **Runtime files** (next to the EXE): `emails.txt`, `hidemyemail.db`, `logs/<YYYYMMDD>-burst/burst.log`, `logs/<YYYYMMDD>/sync.log`, `exports/<YYYYMM>/addresses.csv` & `messages.csv`.
+
+</details>
+
+<details>
+<summary><strong>Expand: config.json reference</strong></summary>
+
+Auto-generated on first setup (relative paths resolve from the EXE directory):
+
+| Key | Default | Description |
+|---|---|---|
+| `region` | `china` | `china` (`icloud.com.cn`) or `global` (`icloud.com`) |
+| `cookie_file` | `cookies.txt` | Path to cookie file |
+| `inbox_config` | `inbox_config.json` | IMAP configuration (created by menu `6`) |
+| `db_file` | `hidemyemail.db` | Local SQLite database |
+| `export_dir` / `log_dir` | `exports` / `logs` | CSV export and log directories |
+| `emails_output` | `emails.txt` | Output file for generated addresses |
+| `daily_target` | `10` | Default target count per new batch |
+| `burst_group_size` | `5` | Addresses per group |
+| `burst_group_gap_seconds` | `45` | Base intra-group gap (seconds) |
+| `burst_group_jitter_seconds` | `15` | Intra-group jitter → random `30–60 s` |
+| `cooldown_minutes` | `60` | Inter-group cooldown (minutes) |
+| `network_retry_count` | `3` | Max outer network retries |
+| `network_retry_seconds` | `60` | Max backoff cap (seconds) |
+| `reconcile_enabled` | `true` | Mark cloud-deleted aliases as local `trash` during sync |
+
+</details>
+
+<details>
+<summary><strong>Expand: FAQ</strong></summary>
+
+- **Q: Why is `7 → 2` (recent verification codes) empty before setting up option `6`?**
+  A: `cookies.txt` only manages Hide My Email aliases and cannot read inbox emails. Configure your `@icloud.com` address and app-specific password once in option `6`, then run option `4` to sync mail and extract codes (skipping option `6` does not affect address syncing/reconciliation/export in option `4`).
+- **Q: How often do cookies expire?**
+  A: Usually days to weeks. When expired, refresh `cookies.txt` and resume with option `3`.
+- **Q: Does batch retagging consume creation quota?**
+  A: No, it only updates metadata and does not affect forwarding.
+- **Q: What is deletion reconciliation?**
+  A: Option `4` compares iCloud's full active + inactive lists against the local DB and marks cloud-deleted addresses as `trash` (never physically deletes local rows; safely skipped if either cloud list fails).
+
+</details>
+
+<details>
+<summary><strong>Expand: Fork changes & building from source</strong></summary>
+
+| File | Changes |
+|---|---|
+| `src/hidemyemail_generator/toolkit.py` | All-in-one Windows toolkit module (interactive `0–7` menu + `toolkit` CLI group) |
+| `src/hidemyemail_generator/__main__.py` | Windows CP65001 UTF-8 console init; opens toolkit menu on double-click, CLI when args are passed |
+| `src/hidemyemail_generator/hidemyemail.py` | Fast transient retry (`2s → 5s`) on Apple's `Cannot connect to iCloud` JSON errors |
+| `src/hidemyemail_generator/main.py` | Playwright `capture-cookie` fix; `toolkit` CLI registration & pre-resolved shard passthrough; Windows `emails.txt` double-CR fix |
+| `scripts/build-windows-exe.ps1` & `.github/workflows/windows-toolkit.yml` | Python 3.12 + PyInstaller (`--python-option "X utf8"`) standalone EXE build |
+
+Build locally (requires [uv](https://astral.sh/uv)):
+
+```powershell
+git clone https://github.com/VioletYu915/hidemyemail-generator.git
+cd hidemyemail-generator
+powershell -ExecutionPolicy Bypass -File .\scripts\build-windows-exe.ps1
+```
+
+Output: `dist\hidemyemail-toolkit.exe`. For Playwright `capture-cookie`, run from source with `uv sync --python 3.12 --extra capture`.
+
+</details>
+
+> ⚠️ Cookies grant full web access to the account. Keep `cookies.txt`, `inbox_config.json`, `config.json`, `hidemyemail.db`, `emails.txt`, `logs/`, and `exports/` out of Git (`.gitignore` covers them).
 
 > Everything below this section is the upstream project documentation for macOS, Android and the CLI.
 

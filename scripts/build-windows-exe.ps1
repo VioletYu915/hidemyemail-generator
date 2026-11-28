@@ -1,13 +1,13 @@
 ﻿<#
-  build-exe.ps1 — 使用 Python 3.12 + PyInstaller 一键编译单文件 UTF-8 EXE（hidemyemail-toolkit.exe）
+  build-windows-exe.ps1 — 使用 Python 3.12 + PyInstaller 一键编译单文件 UTF-8 EXE（hidemyemail-toolkit.exe）
 
   用法（在仓库根目录执行）：
-    powershell -ExecutionPolicy Bypass -File .\contrib\windows\build-exe.ps1
+    powershell -ExecutionPolicy Bypass -File .\scripts\build-windows-exe.ps1
 #>
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $entry = Join-Path $repoRoot "src\hidemyemail_generator\__main__.py"
 $icon = Join-Path $repoRoot "docs\icon.ico"
 $distDir = Join-Path $repoRoot "dist"
